@@ -1,27 +1,55 @@
 # Device MAC Linker for Home Assistant
 
-A custom Home Assistant integration for manually adding a network-MAC connection to an existing device-registry entry, so Home Assistant can link that device to matching devices from other integrations.
+Device MAC Linker lets you add a verified network MAC address to an existing Home
+Assistant device-registry entry. Home Assistant can then use that shared
+connection to show matching devices from other integrations under **Linked
+devices**. See the [integration documentation](https://github.com/michiel-homelab/device-mac-linker-ha-integration/blob/main/docs/index.md)
+for installation, configuration, limitations, and troubleshooting.
 
-## Goals
+## Features
 
-- Select an existing Home Assistant device and associate its verified MAC address with it.
-- Preserve the device's existing identifiers and connections.
-- Make the association editable and removable without patching the integration that owns the device.
-- Keep the scope focused on MAC-based linking; do not overwrite names, manufacturers, models, or other integration-owned details.
+- Select an existing Home Assistant device and manually enter its network MAC.
+- Normalize colon-separated, hyphen-separated, dotted, or compact MAC input to uppercase colon-separated form.
+- Preserve unrelated device-registry connections.
+- Edit a link through its config-entry **Configure** flow. Reconcile both the original saved MAC and the current value so repeated edits do not leave an older integration-owned MAC behind.
+- Remove a MAC on config-entry removal only when Device MAC Linker added it. A connection that existed beforehand is not claimed or removed.
+- Create a read-only diagnostic `MAC link` sensor and a synthetic link device for each entry. The entry title and synthetic device name include the normalized MAC for search; the selected device is not renamed. The sensor uses `mdi:lan-connect`.
+- Store the mapping in Home Assistant. The integration does not scan the network or request device credentials.
 
-## Approach
+Each config entry manages one existing device. Create a separate entry for each additional device.
 
-The integration will provide a configuration flow for choosing a device and entering its MAC address. It will validate and normalize the address, then update the selected device through Home Assistant's device registry by adding a `CONNECTION_NETWORK_MAC` connection. Home Assistant can then show matching entries under **Linked devices**.
+## Limitations
 
-The association is manually configured and stored by this integration. It does not scan the network or require device credentials.
+- MACs are entered manually. Selecting a known MAC from a searchable list of other devices is not currently supported.
+- A MAC connection is Home Assistant registry metadata; it does not prove that the device is reachable or that the address belongs to the selected hardware.
+- Home Assistant Core applies MAC collision checks. In the tested Core 2026.12.3, duplicate MAC connections are accepted for devices owned by distinct config entries, but rejected for different devices owned by the same config entry. Device MAC Linker uses the supported registry API and does not bypass these checks. Behavior may differ across Core versions or ownership arrangements.
+- Compatibility has been exercised against Home Assistant Core 2026.12.3. Other Core versions have not been verified; registry behavior should be re-tested before upgrading.
+- The public repository can be added to HACS as a custom repository. Inclusion in HACS's default store requires separate submission and approval.
 
-## Safety and compatibility
+## Installation
 
-- The entered MAC must belong to the selected physical device.
-- Existing device connections must be preserved; removing a mapping must remove only the connection managed by this integration.
-- Warn about invalid addresses, duplicate mappings, and devices that are no longer available.
-- This approach relies on Home Assistant's Python device-registry API, so compatibility must be tested against supported Home Assistant Core versions.
+For detailed instructions, see the [integration documentation](https://github.com/michiel-homelab/device-mac-linker-ha-integration/blob/main/docs/index.md).
 
-## Status
+Install from HACS by adding the public repository as a custom repository, choosing **Integration**, and installing **Device MAC Linker**. Inclusion in HACS's default store requires separate submission and approval. For manual installation, copy `custom_components/device_mac_linker` into the Home Assistant
+configuration's `custom_components` directory, restart Home Assistant Core, then
+add **Device MAC Linker** from **Settings → Devices & services → Add integration**.
+Manage configured entries under **Integrations**.
 
-Design/planning stage. No implementation is included yet.
+## Safety
+
+- Confirm the MAC belongs to the selected physical device. A wrong MAC can make Home Assistant associate unrelated devices.
+- The integration changes only the selected device's network-MAC connection; it does not overwrite that device's name, manufacturer, model, or identifiers.
+- If the MAC was already present before setup, the integration does not own it and will not remove it when the config entry is removed.
+- Disabling or reloading the integration does not remove a registry connection. Removal only cleans up a connection the integration owns.
+
+## Validation
+
+Run from the repository root:
+
+```sh
+python3 -m unittest discover -s tests -v
+ruff check .
+ruff format --check .
+```
+
+The tests cover MAC normalization, registry-connection handling, ownership-safe updates/removal, link naming, and sensor metadata. Config-flow and cross-integration linking should also be checked against a running Home Assistant instance.

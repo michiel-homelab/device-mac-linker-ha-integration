@@ -1,0 +1,12 @@
+{
+  "domain": "device_mac_linker",
+  "name": "Device MAC Linker",
+  "codeowners": ["@michiel-homelab"],
+  "config_flow": true,
+  "documentation": "https://github.com/michiel-homelab/device-mac-linker-ha-integration/blob/main/docs/index.md",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/michiel-homelab/device-mac-linker-ha-integration/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

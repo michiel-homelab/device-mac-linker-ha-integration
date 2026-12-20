@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Link a device MAC",
+        "description": "Choose an existing device and enter its verified network MAC address.",
+        "data": {
+          "device_id": "Existing Home Assistant device",
+          "mac": "Network MAC address"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Enter a complete 48-bit MAC address.",
+      "device_not_found": "That device is no longer in the device registry.",
+      "mac_conflict": "Home Assistant could not add this MAC because it conflicts with another device."
+    },
+    "abort": {
+      "already_configured": "A MAC link for this device already exists. Configure that entry to change its MAC."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit the device MAC link",
+        "description": "Enter the new MAC address. Existing connections are preserved.",
+        "data": {
+          "mac": "Network MAC address"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Enter a complete 48-bit MAC address.",
+      "device_not_found": "That device is no longer in the device registry.",
+      "mac_conflict": "Home Assistant could not add this MAC because it conflicts with another device."
+    }
+  }
+}

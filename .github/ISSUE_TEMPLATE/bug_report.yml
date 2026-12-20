@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a reproducible Device MAC Linker problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Do not include real device names, MAC addresses, credentials, or unredacted
+        diagnostic exports. Replace them with generic placeholders before submitting.
+  - type: input
+    id: core-version
+    attributes:
+      label: Home Assistant Core version
+      placeholder: e.g. 2026.12.3
+    validations:
+      required: true
+  - type: input
+    id: integration-version
+    attributes:
+      label: Device MAC Linker version
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior without real device names or MACs.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a link using a synthetic fixture device
+        2. Configure a test MAC such as 02:00:00:00:00:01
+        3. Observe the result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant sanitized logs
+      description: Remove names, MACs, tokens, credentials, and unrelated log lines.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      validations:
+        required: false
